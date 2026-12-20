@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hexium Status</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#090909;color:#f5f5f5;font:16px Arial,sans-serif}
+main{text-align:center;width:min(92%,360px)}h1{font-size:17px;font-weight:500;color:#888;margin:0 0 30px}
+#answer{font-size:100px;font-weight:800;letter-spacing:-6px;line-height:1}
+#answer.yes{color:#38d98a}#answer.no{color:#ff626e}#answer.wait{color:#777}
+#refresh{margin-top:35px;background:transparent;color:#777;border:1px solid #333;border-radius:7px;padding:9px 15px;cursor:pointer}
+#time{font-size:11px;color:#555;margin-top:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>IS HEXIUM.WTF DOWN?</h1>
+<div id="answer" class="wait">...</div>
+<button id="refresh">CHECK AGAIN</button>
+<div id="time">Checking every 60 seconds</div>
+</main>
+<script>
+const answer=document.getElementById('answer');
+async function check(){
+ answer.textContent='...';answer.className='wait';
+ try{
+  // no-cors can only test whether a request completes, not the HTTP status.
+  await fetch('https://hexium.wtf/',{mode:'no-cors',cache:'no-store'});
+  answer.textContent='NO';answer.className='yes';
+ }catch(e){
+  answer.textContent='YES';answer.className='no';
+ }
+ document.getElementById('time').textContent='Last checked '+new Date().toLocaleTimeString()+' · next check in 60 seconds';
+}
+document.getElementById('refresh').onclick=check;
+check();setInterval(check,60000);
+</script>
+</body>
+</html>
