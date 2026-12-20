@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -14,16 +15,14 @@
 
 body {
     margin: 0;
-    min-height: 100vh;
+    padding: 45px 18px 80px;
     background: #090909;
     color: #f5f5f5;
     font-family: Arial, sans-serif;
-    padding: 50px 20px 80px;
 }
 
 .container {
-    width: 100%;
-    max-width: 850px;
+    max-width: 900px;
     margin: auto;
 }
 
@@ -33,93 +32,85 @@ header {
 }
 
 header h1 {
-    font-size: 25px;
-    letter-spacing: 2px;
-    color: #aaa;
-    font-weight: 500;
+    color: #888;
+    font-size: 17px;
+    letter-spacing: 3px;
+    font-weight: 600;
 }
 
 .status {
-    font-size: 110px;
+    font-size: 115px;
     font-weight: 800;
-    letter-spacing: -7px;
-    line-height: 1.2;
+    letter-spacing: -8px;
+    margin: 10px 0;
 }
 
-.status.yes {
-    color: #ff626e;
-}
+.wait { color: #666; }
+.online { color: #38d98a; }
+.offline { color: #ff5968; }
 
-.status.no {
-    color: #38d98a;
-}
-
-.status.wait {
-    color: #777;
-}
-
-#refresh {
-    margin-top: 15px;
-    padding: 11px 20px;
-    background: transparent;
-    border: 1px solid #333;
-    color: #aaa;
+button {
+    padding: 12px 22px;
     border-radius: 8px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-#refresh:hover {
-    background: #1b1b1b;
+    border: 1px solid #333;
+    background: #151515;
     color: white;
+    cursor: pointer;
+    font-weight: bold;
 }
 
-#statusTime {
-    color: #555;
+button:hover {
+    background: #252525;
+}
+
+#lastChecked {
+    color: #666;
     font-size: 12px;
-    margin-top: 15px;
+    margin-top: 14px;
 }
 
 .panel {
     background: #111;
-    border: 1px solid #222;
+    border: 1px solid #242424;
     border-radius: 13px;
     padding: 25px;
-    margin-top: 30px;
+    margin-bottom: 25px;
 }
 
 .panel h2 {
+    font-size: 20px;
     margin: 0 0 8px;
-    font-size: 19px;
 }
 
-.description {
-    color: #666;
+.subtitle {
+    color: #777;
     font-size: 13px;
     margin-bottom: 25px;
 }
 
 .chart-container {
+    height: 320px;
     position: relative;
-    height: 300px;
     width: 100%;
 }
 
 #reportStatus {
-    color: #666;
+    color: #777;
     font-size: 12px;
-    margin-top: 15px;
+    margin-top: 18px;
 }
 
-.form-panel {
-    margin-top: 30px;
-}
-
-iframe {
-    width: 100%;
-    border: none;
+.form-container {
+    overflow: hidden;
     border-radius: 8px;
-    background: transparent;
+    background: white;
+}
+
+.form-container iframe {
+    display: block;
+    width: 100%;
+    height: 1305px;
+    border: 0;
 }
 
 footer {
@@ -128,14 +119,10 @@ footer {
     right: 20px;
     color: #555;
     font-size: 12px;
-    pointer-events: none;
+    z-index: 10;
 }
 
 @media(max-width: 600px) {
-    body {
-        padding: 35px 14px 70px;
-    }
-
     .status {
         font-size: 85px;
     }
@@ -145,7 +132,11 @@ footer {
     }
 
     .chart-container {
-        height: 250px;
+        height: 270px;
+    }
+
+    .form-container iframe {
+        height: 1450px;
     }
 }
 </style>
@@ -158,17 +149,21 @@ footer {
     <header>
         <h1>IS HEXIUM.WTF DOWN?</h1>
 
-        <div id="answer" class="status wait">...</div>
+        <div id="status" class="status wait">...</div>
 
-        <button id="refresh">CHECK AGAIN</button>
+        <button onclick="checkStatus()">CHECK AGAIN</button>
 
-        <div id="statusTime">Checking...</div>
+        <div id="lastChecked">Checking status...</div>
     </header>
+
+
+    <!-- COMMUNITY GRAPH -->
 
     <section class="panel">
         <h2>Community Reports</h2>
-        <div class="description">
-            Reports submitted during the past 60 minutes.
+
+        <div class="subtitle">
+            Issues reported in the last 60 minutes.
         </div>
 
         <div class="chart-container">
@@ -178,33 +173,43 @@ footer {
         <div id="reportStatus">Loading reports...</div>
     </section>
 
-    <section class="panel form-panel">
+
+    <!-- GOOGLE FORM -->
+
+    <section class="panel">
         <h2>Report a Problem</h2>
-        <div class="description">
-            Having trouble with Hexium? Submit a report below.
+
+        <div class="subtitle">
+            Experiencing issues with Hexium? Submit a report.
         </div>
 
-        <iframe
-            data-tally-src="https://tally.so/embed/Ge1Wzz?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1"
-            loading="lazy"
-            height="2281"
-            title="Hexium Down?">
-        </iframe>
+        <div class="form-container">
+            <iframe
+                src="https://docs.google.com/forms/d/e/1FAIpQLSdP2z3cjBwZyjBtmioJADENcn2-L92MWIXyQHBc_pVnPxRX3A/viewform?embedded=true"
+                loading="lazy"
+                title="Hexium Status Report">
+                Loading…
+            </iframe>
+        </div>
     </section>
 
 </div>
 
 <footer>made by @3ds</footer>
 
-<script>
-/* STATUS CHECKER */
 
-const answer = document.getElementById("answer");
-const statusTime = document.getElementById("statusTime");
+<script>
+
+/* =========================
+   HEXIUM STATUS CHECKER
+========================= */
 
 async function checkStatus() {
-    answer.textContent = "...";
-    answer.className = "status wait";
+    const status = document.getElementById("status");
+    const lastChecked = document.getElementById("lastChecked");
+
+    status.textContent = "...";
+    status.className = "status wait";
 
     try {
         await fetch("https://hexium.wtf/", {
@@ -212,29 +217,31 @@ async function checkStatus() {
             cache: "no-store"
         });
 
-        answer.textContent = "NO";
-        answer.className = "status no";
+        status.textContent = "NO";
+        status.className = "status online";
 
     } catch (error) {
-        answer.textContent = "YES";
-        answer.className = "status yes";
+        status.textContent = "YES";
+        status.className = "status offline";
     }
 
-    statusTime.textContent =
-        "Last checked " + new Date().toLocaleTimeString() +
-        " · Checking every 60 seconds";
+    lastChecked.textContent =
+        "Last checked: " + new Date().toLocaleTimeString();
 }
-
-document.getElementById("refresh").addEventListener("click", checkStatus);
 
 checkStatus();
 setInterval(checkStatus, 60000);
 
 
-/* COMMUNITY REPORT GRAPH */
+/* =========================
+   GOOGLE SHEETS DATA
+========================= */
 
 const CSV_URL =
-"https://docs.google.com/spreadsheets/d/e/2PACX-1vQsWlACHrEtYFYR54WylqAwJ46yrwdnyGBmATHBb66pGG3aZhbuVzyZjPyMA7_GvVGaEbKBDOirf0PU/pub?gid=1551229252&single=true&output=csv";
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vR3n22KMGvDf3UDpXYTyCTRd2CGk0VjqaU9dcLczpyuMxK_qOFvYEjB2kS1V2KLReJ9jiTVg-PjErvZ/pub?gid=865204979&single=true&output=csv";
+
+
+/* REPORT CATEGORIES */
 
 const categories = [
     "Website won't load",
@@ -252,78 +259,86 @@ const categories = [
     "Other"
 ];
 
-const reportStatus = document.getElementById("reportStatus");
 
-const chart = new Chart(
-    document.getElementById("reportChart"),
-    {
-        type: "bar",
-        data: {
-            labels: categories,
-            datasets: [{
-                label: "Reports",
-                data: categories.map(() => 0),
-                backgroundColor: "#38d98a",
-                borderRadius: 5,
-                borderSkipped: false
-            }]
+/* =========================
+   CHART
+========================= */
+
+const ctx = document.getElementById("reportChart");
+
+const reportChart = new Chart(ctx, {
+    type: "bar",
+
+    data: {
+        labels: categories,
+        datasets: [{
+            label: "Reports",
+            data: categories.map(() => 0),
+            backgroundColor: "#38d98a",
+            borderRadius: 5
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                display: false
+            }
         },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
+
+        scales: {
+            x: {
+                ticks: {
+                    color: "#888",
+                    maxRotation: 45,
+                    minRotation: 25
+                },
+                grid: {
                     display: false
                 }
             },
-            scales: {
-                x: {
-                    ticks: {
-                        color: "#777",
-                        maxRotation: 45,
-                        minRotation: 25
-                    },
-                    grid: {
-                        display: false
-                    }
+
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    color: "#888",
+                    precision: 0
                 },
-                y: {
-                    beginAtZero: true,
-                    ticks: {
-                        color: "#777",
-                        precision: 0
-                    },
-                    grid: {
-                        color: "#252525"
-                    }
+                grid: {
+                    color: "#252525"
                 }
             }
         }
     }
-);
+});
 
 
-/* CSV PARSER */
+/* =========================
+   CSV PARSER
+========================= */
 
 function parseCSV(text) {
     const rows = [];
     let row = [];
     let value = "";
-    let insideQuotes = false;
+    let quotes = false;
 
     for (let i = 0; i < text.length; i++) {
         const char = text[i];
         const next = text[i + 1];
 
-        if (char === '"' && insideQuotes && next === '"') {
+        if (char === '"' && quotes && next === '"') {
             value += '"';
             i++;
         } else if (char === '"') {
-            insideQuotes = !insideQuotes;
-        } else if (char === "," && !insideQuotes) {
+            quotes = !quotes;
+        } else if (char === "," && !quotes) {
             row.push(value);
             value = "";
-        } else if ((char === "\n" || char === "\r") && !insideQuotes) {
+        } else if ((char === "\n" || char === "\r") && !quotes) {
             if (char === "\r" && next === "\n") i++;
 
             row.push(value);
@@ -349,14 +364,17 @@ function parseCSV(text) {
 }
 
 
-/* GOOGLE SHEETS DATE CONVERSION */
+/* =========================
+   DATE CONVERSION
+========================= */
 
 function parseSheetDate(raw) {
     const value = Number(raw);
 
     if (!Number.isNaN(value) && value > 0) {
         return new Date(
-            Date.UTC(1899, 11, 30) + value * 86400000
+            Date.UTC(1899, 11, 30) +
+            value * 86400000
         );
     }
 
@@ -364,9 +382,13 @@ function parseSheetDate(raw) {
 }
 
 
-/* LOAD REPORTS */
+/* =========================
+   LOAD REPORTS
+========================= */
 
 async function loadReports() {
+    const reportStatus = document.getElementById("reportStatus");
+
     reportStatus.textContent = "Updating reports...";
 
     try {
@@ -376,29 +398,30 @@ async function loadReports() {
         );
 
         if (!response.ok) {
-            throw new Error("Could not load spreadsheet");
+            throw new Error("Spreadsheet unavailable");
         }
 
         const csv = await response.text();
         const rows = parseCSV(csv);
 
         const counts = {};
-        categories.forEach(category => {
-            counts[category] = 0;
-        });
+        categories.forEach(category => counts[category] = 0);
 
         const now = Date.now();
-        const oneHourAgo = now - 60 * 60 * 1000;
+        const oneHourAgo = now - 3600000;
 
         let totalReports = 0;
 
-        // Skip the header row.
+        // Google Forms response columns:
+        // A = Timestamp
+        // B = What isn't working?
+
         for (let i = 1; i < rows.length; i++) {
             const timestamp = parseSheetDate(rows[i][0]);
-            const reportCategories = rows[i][1] || "";
+            const issues = rows[i][1] || "";
 
             if (
-                Number.isNaN(timestamp.getTime()) ||
+                isNaN(timestamp.getTime()) ||
                 timestamp.getTime() < oneHourAgo ||
                 timestamp.getTime() > now
             ) {
@@ -407,65 +430,35 @@ async function loadReports() {
 
             totalReports++;
 
-            const selectedCategories = reportCategories
-                .split(",")
-                .map(item => item.trim());
+            issues.split(",").forEach(issue => {
+                const category = issue.trim();
 
-            selectedCategories.forEach(category => {
                 if (Object.prototype.hasOwnProperty.call(counts, category)) {
                     counts[category]++;
                 }
             });
         }
 
-        chart.data.datasets[0].data =
+        reportChart.data.datasets[0].data =
             categories.map(category => counts[category]);
 
-        chart.update();
+        reportChart.update();
 
         reportStatus.textContent =
             totalReports + " reports in the past hour · Updated " +
             new Date().toLocaleTimeString();
 
     } catch (error) {
-        reportStatus.textContent =
-            "Couldn't load reports. Check that your spreadsheet is published as CSV.";
         console.error(error);
+
+        reportStatus.textContent =
+            "Unable to load reports. Check your published Google Sheet.";
     }
 }
 
 loadReports();
 setInterval(loadReports, 60000);
 
-
-/* TALLY EMBED */
-
-(function () {
-    const d = document;
-    const url = "https://tally.so/widgets/embed.js";
-
-    function loadTally() {
-        if (typeof Tally !== "undefined") {
-            Tally.loadEmbeds();
-        } else {
-            d.querySelectorAll(
-                'iframe[data-tally-src]:not([src])'
-            ).forEach(function (iframe) {
-                iframe.src = iframe.dataset.tallySrc;
-            });
-        }
-    }
-
-    if (typeof Tally !== "undefined") {
-        loadTally();
-    } else if (!d.querySelector('script[src="' + url + '"]')) {
-        const script = d.createElement("script");
-        script.src = url;
-        script.onload = loadTally;
-        script.onerror = loadTally;
-        d.body.appendChild(script);
-    }
-})();
 </script>
 
 </body>
