@@ -1,0 +1,465 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hexium Status</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 45px 18px 80px;
+    background: #090909;
+    color: #f5f5f5;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 900px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+header h1 {
+    color: #888;
+    font-size: 17px;
+    letter-spacing: 3px;
+    font-weight: 600;
+}
+
+.status {
+    font-size: 115px;
+    font-weight: 800;
+    letter-spacing: -8px;
+    margin: 10px 0;
+}
+
+.wait { color: #666; }
+.online { color: #38d98a; }
+.offline { color: #ff5968; }
+
+button {
+    padding: 12px 22px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    background: #151515;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #252525;
+}
+
+#lastChecked {
+    color: #666;
+    font-size: 12px;
+    margin-top: 14px;
+}
+
+.panel {
+    background: #111;
+    border: 1px solid #242424;
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: #777;
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.chart-container {
+    height: 320px;
+    position: relative;
+    width: 100%;
+}
+
+#reportStatus {
+    color: #777;
+    font-size: 12px;
+    margin-top: 18px;
+}
+
+.form-container {
+    overflow: hidden;
+    border-radius: 8px;
+    background: white;
+}
+
+.form-container iframe {
+    display: block;
+    width: 100%;
+    height: 1305px;
+    border: 0;
+}
+
+footer {
+    position: fixed;
+    bottom: 15px;
+    right: 20px;
+    color: #555;
+    font-size: 12px;
+    z-index: 10;
+}
+
+@media(max-width: 600px) {
+    .status {
+        font-size: 85px;
+    }
+
+    .panel {
+        padding: 18px;
+    }
+
+    .chart-container {
+        height: 270px;
+    }
+
+    .form-container iframe {
+        height: 1450px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <h1>IS HEXIUM.WTF DOWN?</h1>
+
+        <div id="status" class="status wait">...</div>
+
+        <button onclick="checkStatus()">CHECK AGAIN</button>
+
+        <div id="lastChecked">Checking status...</div>
+    </header>
+
+
+    <!-- COMMUNITY GRAPH -->
+
+    <section class="panel">
+        <h2>Community Reports</h2>
+
+        <div class="subtitle">
+            Issues reported in the last 60 minutes.
+        </div>
+
+        <div class="chart-container">
+            <canvas id="reportChart"></canvas>
+        </div>
+
+        <div id="reportStatus">Loading reports...</div>
+    </section>
+
+
+    <!-- GOOGLE FORM -->
+
+    <section class="panel">
+        <h2>Report a Problem</h2>
+
+        <div class="subtitle">
+            Experiencing issues with Hexium? Submit a report.
+        </div>
+
+        <div class="form-container">
+            <iframe
+                src="https://docs.google.com/forms/d/e/1FAIpQLSdP2z3cjBwZyjBtmioJADENcn2-L92MWIXyQHBc_pVnPxRX3A/viewform?embedded=true"
+                loading="lazy"
+                title="Hexium Status Report">
+                Loading…
+            </iframe>
+        </div>
+    </section>
+
+</div>
+
+<footer>made by @3ds</footer>
+
+
+<script>
+
+/* =========================
+   HEXIUM STATUS CHECKER
+========================= */
+
+async function checkStatus() {
+    const status = document.getElementById("status");
+    const lastChecked = document.getElementById("lastChecked");
+
+    status.textContent = "...";
+    status.className = "status wait";
+
+    try {
+        await fetch("https://hexium.wtf/", {
+            mode: "no-cors",
+            cache: "no-store"
+        });
+
+        status.textContent = "NO";
+        status.className = "status online";
+
+    } catch (error) {
+        status.textContent = "YES";
+        status.className = "status offline";
+    }
+
+    lastChecked.textContent =
+        "Last checked: " + new Date().toLocaleTimeString();
+}
+
+checkStatus();
+setInterval(checkStatus, 60000);
+
+
+/* =========================
+   GOOGLE SHEETS DATA
+========================= */
+
+const CSV_URL =
+"https://docs.google.com/spreadsheets/d/e/2PACX-1vR3n22KMGvDf3UDpXYTyCTRd2CGk0VjqaU9dcLczpyuMxK_qOFvYEjB2kS1V2KLReJ9jiTVg-PjErvZ/pub?gid=865204979&single=true&output=csv";
+
+
+/* REPORT CATEGORIES */
+
+const categories = [
+    "Website won't load",
+    "Games won't load",
+    "Game client",
+    "Web client",
+    "Login",
+    "Signup",
+    "Trading",
+    "Adding friends",
+    "Inventory",
+    "Buying items",
+    "Avatar editor",
+    "Messages",
+    "Other"
+];
+
+
+/* =========================
+   CHART
+========================= */
+
+const ctx = document.getElementById("reportChart");
+
+const reportChart = new Chart(ctx, {
+    type: "bar",
+
+    data: {
+        labels: categories,
+        datasets: [{
+            label: "Reports",
+            data: categories.map(() => 0),
+            backgroundColor: "#38d98a",
+            borderRadius: 5
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+
+        scales: {
+            x: {
+                ticks: {
+                    color: "#888",
+                    maxRotation: 45,
+                    minRotation: 25
+                },
+                grid: {
+                    display: false
+                }
+            },
+
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    color: "#888",
+                    precision: 0
+                },
+                grid: {
+                    color: "#252525"
+                }
+            }
+        }
+    }
+});
+
+
+/* =========================
+   CSV PARSER
+========================= */
+
+function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let value = "";
+    let quotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const next = text[i + 1];
+
+        if (char === '"' && quotes && next === '"') {
+            value += '"';
+            i++;
+        } else if (char === '"') {
+            quotes = !quotes;
+        } else if (char === "," && !quotes) {
+            row.push(value);
+            value = "";
+        } else if ((char === "\n" || char === "\r") && !quotes) {
+            if (char === "\r" && next === "\n") i++;
+
+            row.push(value);
+
+            if (row.some(cell => cell.trim() !== "")) {
+                rows.push(row);
+            }
+
+            row = [];
+            value = "";
+        } else {
+            value += char;
+        }
+    }
+
+    row.push(value);
+
+    if (row.some(cell => cell.trim() !== "")) {
+        rows.push(row);
+    }
+
+    return rows;
+}
+
+
+/* =========================
+   DATE CONVERSION
+========================= */
+
+function parseSheetDate(raw) {
+    const value = Number(raw);
+
+    if (!Number.isNaN(value) && value > 0) {
+        return new Date(
+            Date.UTC(1899, 11, 30) +
+            value * 86400000
+        );
+    }
+
+    return new Date(raw);
+}
+
+
+/* =========================
+   LOAD REPORTS
+========================= */
+
+async function loadReports() {
+    const reportStatus = document.getElementById("reportStatus");
+
+    reportStatus.textContent = "Updating reports...";
+
+    try {
+        const response = await fetch(
+            CSV_URL + "&_=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error("Spreadsheet unavailable");
+        }
+
+        const csv = await response.text();
+        const rows = parseCSV(csv);
+
+        const counts = {};
+        categories.forEach(category => counts[category] = 0);
+
+        const now = Date.now();
+        const oneHourAgo = now - 3600000;
+
+        let totalReports = 0;
+
+        // Google Forms response columns:
+        // A = Timestamp
+        // B = What isn't working?
+
+        for (let i = 1; i < rows.length; i++) {
+            const timestamp = parseSheetDate(rows[i][0]);
+            const issues = rows[i][1] || "";
+
+            if (
+                isNaN(timestamp.getTime()) ||
+                timestamp.getTime() < oneHourAgo ||
+                timestamp.getTime() > now
+            ) {
+                continue;
+            }
+
+            totalReports++;
+
+            issues.split(",").forEach(issue => {
+                const category = issue.trim();
+
+                if (Object.prototype.hasOwnProperty.call(counts, category)) {
+                    counts[category]++;
+                }
+            });
+        }
+
+        reportChart.data.datasets[0].data =
+            categories.map(category => counts[category]);
+
+        reportChart.update();
+
+        reportStatus.textContent =
+            totalReports + " reports in the past hour · Updated " +
+            new Date().toLocaleTimeString();
+
+    } catch (error) {
+        console.error(error);
+
+        reportStatus.textContent =
+            "Unable to load reports. Check your published Google Sheet.";
+    }
+}
+
+loadReports();
+setInterval(loadReports, 60000);
+
+</script>
+
+</body>
+</html>
